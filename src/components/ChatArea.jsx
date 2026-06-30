@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { Paperclip, Send, ArrowLeft, Check, CheckCheck, ImageIcon, MessageCircle, Smile } from 'lucide-react'
+import Picker from '@emoji-mart/react'
+import data from '@emoji-mart/data'
 import { useApp } from '../context/AppContext'
 import { convKey, formatDate, formatTime, formatRelativeTime } from '../utils'
 import Avatar from './Avatar'
@@ -42,24 +44,14 @@ function MessageBubble({ msg, isSent, onImageClick }) {
   )
 }
 
-const EMOJI_CATS = [
-  { icon: '😊', list: ['😀','😁','😂','🤣','😊','😍','🥰','😘','😎','🤩','😏','😒','😢','😭','😡','🤔','😴','🤗','🥳','😬','🥺','😇','🤑','😤','🫡','🥴','😵','🤯','😩','😫'] },
-  { icon: '👋', list: ['👍','👎','👏','🙌','🤝','✌️','🤞','👋','🫶','💪','🙏','🫂','✊','🤙','🤘','🖖','✋','🤚','🖐️','👐','🤲','🫵','💅','🦶','🦵','🦾','🦿','🤜','🤛','👊'] },
-  { icon: '❤️', list: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💕','💞','💓','💗','💖','💘','💝','❤️‍🔥','💔','❣️','💟','🫀','❤️‍🩹','🩷','🩵','🩶'] },
-  { icon: '🎉', list: ['🎉','🎊','🎈','🔥','✨','⭐','🌟','💫','🎯','🏆','🥇','🎁','🎶','🎵','💯','🚀','⚡','🌈','🎮','👑','💎','🏅','🪄','🎨','🎭','📸','🎬','🎤','🎧','🎸'] },
-  { icon: '🐱', list: ['🐶','🐱','🦋','🐝','🌸','🌹','🌻','🍀','☀️','🌙','🌊','🦄','🐧','🦊','🐼','🦁','🐯','🐮','🐸','🐙','🦈','🐳','🦅','🦚','🌴','🌵','🍄','🌺','🌍','⛄'] },
-  { icon: '🍕', list: ['🍕','🍔','🍣','🍜','🍰','🎂','☕','🧋','🍺','🥂','🍎','🍓','🫐','🥑','🍩','🍦','🌮','🥗','🍱','🍛','🧁','🍫','🍿','🥤','🍷','🥐','🥞','🍳','🥩','🍙'] },
-]
-
 export default function ChatArea() {
   const { state, sendMessage, closeChat, showContact, showLightbox } = useApp()
-  const { currentUser, allUsers, messages, currentChatId, isMobileChatOpen } = state
+  const { currentUser, allUsers, messages, currentChatId, isMobileChatOpen, darkMode } = state
 
   const [text, setText]         = useState('')
   const [pendingImg, setPendingImg] = useState(null) // { dataUrl, fileName }
   const [isTyping, setIsTyping]   = useState(false)
   const [showEmoji, setShowEmoji] = useState(false)
-  const [emojiCat, setEmojiCat]   = useState(0)
 
   const messagesEndRef  = useRef(null)
   const textareaRef     = useRef(null)
@@ -263,21 +255,17 @@ export default function ChatArea() {
 
       {/* Input */}
       <div className="chat-input-wrap" ref={emojiPickerRef}>
-        {/* Emoji picker panel */}
+        {/* emoji-mart Picker */}
         {showEmoji && (
-          <div className="emoji-picker">
-            <div className="emoji-cat-tabs">
-              {EMOJI_CATS.map((cat, i) => (
-                <button key={i} className={`emoji-cat-tab ${emojiCat === i ? 'active' : ''}`}
-                  onClick={() => setEmojiCat(i)}>{cat.icon}
-                </button>
-              ))}
-            </div>
-            <div className="emoji-grid">
-              {EMOJI_CATS[emojiCat].list.map((em, i) => (
-                <button key={i} className="emoji-btn" onClick={() => insertEmoji(em)}>{em}</button>
-              ))}
-            </div>
+          <div className="emoji-picker-wrap">
+            <Picker
+              data={data}
+              onEmojiSelect={em => insertEmoji(em.native)}
+              theme={darkMode ? 'dark' : 'light'}
+              previewPosition="none"
+              skinTonePosition="search"
+              maxFrequentRows={2}
+            />
           </div>
         )}
 

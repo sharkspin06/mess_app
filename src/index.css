@@ -874,66 +874,25 @@ img { display: block; max-width: 100%; }
 .list-area { padding-bottom: 0; }
 
 /* ══════════════════════════════════════
-   EMOJI PICKER
+   EMOJI PICKER (emoji-mart)
 ══════════════════════════════════════ */
 .chat-input-wrap { position: relative; }
 
-.emoji-picker {
+.emoji-picker-wrap {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 0;
-  width: 300px;
-  background: var(--sidebar-bg);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 8px 28px rgba(0,0,0,.18);
   z-index: 200;
-  overflow: hidden;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,.22));
 }
 
-.emoji-cat-tabs {
-  display: flex;
-  gap: 2px;
-  padding: 8px 8px 0;
-  border-bottom: 1px solid var(--border);
+/* Override emoji-mart width to fit sidebar */
+.emoji-picker-wrap em-emoji-picker,
+.emoji-picker-wrap > div {
+  --em-rgb-background: var(--sidebar-bg);
+  max-width: 320px;
+  border-radius: 14px;
 }
-
-.emoji-cat-tab {
-  font-size: 1.15rem;
-  padding: 5px 9px;
-  border-radius: 8px 8px 0 0;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: background .12s;
-  line-height: 1;
-}
-.emoji-cat-tab:hover:not(.active) { background: var(--border); }
-.emoji-cat-tab.active {
-  border-bottom-color: var(--primary);
-  background: var(--primary-light);
-}
-
-.emoji-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 1px;
-  padding: 8px;
-  max-height: 196px;
-  overflow-y: auto;
-}
-.emoji-grid::-webkit-scrollbar { width: 4px; }
-.emoji-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-.emoji-btn {
-  font-size: 1.25rem;
-  padding: 4px 2px;
-  border-radius: 7px;
-  cursor: pointer;
-  text-align: center;
-  line-height: 1.4;
-  transition: background .1s, transform .1s;
-}
-.emoji-btn:hover { background: var(--border); transform: scale(1.2); }
 
 /* ══════════════════════════════════════
    TOGGLE SWITCH
