@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Search, Users, MessageSquare, Moon, Sun, Phone, Settings, Bell, Building2, Camera, LogOut, Shield, Star, HelpCircle, ChevronRight, Pencil, MessageCircle } from 'lucide-react'
+import { Search, Users, MessageSquare, Moon, Sun, Phone, Settings, Bell, Building2, LogOut, Star, HelpCircle, ChevronRight, List, Megaphone, Monitor, Lock, Database, UserPlus, QrCode, Key, UserCircle } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { convKey, formatTime } from '../utils'
 import Avatar from './Avatar'
@@ -8,8 +8,13 @@ export default function Sidebar() {
   const { state, setCurrentChat, showProfile, addContact, removeContact, showContact, toggleDark, logout } = useApp()
   const { currentUser, allUsers, contacts, messages, currentChatId, darkMode } = state
 
-  const [tab, setTab]         = useState('chats')
-  const [query, setQuery]     = useState('')
+  const [tab, setTab]           = useState('chats')
+  const [query, setQuery]       = useState('')
+  const [settingsQuery, setSettingsQuery] = useState('')
+
+  /* settings search helper – true if any label matches current query */
+  const show = (...labels) => !settingsQuery.trim() ||
+    labels.some(l => l.toLowerCase().includes(settingsQuery.trim().toLowerCase()))
 
   /* ── Total unread count across all conversations ── */
   const totalUnread = useMemo(() => {
@@ -202,71 +207,178 @@ export default function Sidebar() {
         {!isSearching && tab === 'settings' && (
           <div className="settings-view">
 
-            {/* Profile hero */}
-            <div className="sv-profile">
-              <div className="sv-avatar" onClick={showProfile}>
-                {currentUser.avatar
-                  ? <img src={currentUser.avatar} alt="" />
-                  : currentUser.username.charAt(0).toUpperCase()
-                }
-                <div className="sv-avatar-edit"><Camera size={13} /></div>
-              </div>
-              <h2 className="sv-name">{currentUser.username}</h2>
-              {currentUser.phone && <p className="sv-phone">+{currentUser.phone}</p>}
+            {/* Title */}
+            <div className="sv-titlebar"><h3>Settings</h3></div>
+
+            {/* Search bar */}
+            <div className="sv-searchbar">
+              <Search size={14} />
+              <input type="text" placeholder="Search" value={settingsQuery}
+                onChange={e => setSettingsQuery(e.target.value)} />
+              {settingsQuery && (
+                <button className="sv-search-clear" onClick={() => setSettingsQuery('')}>✕</button>
+              )}
             </div>
 
-            {/* Quick action buttons */}
-            <div className="sv-actions">
-              <button className="sv-action-btn" onClick={showProfile}>
-                <Pencil size={20} /><span>Edit</span>
-              </button>
-              <button className="sv-action-btn" onClick={toggleDark}>
-                {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-                <span>{darkMode ? 'Light' : 'Dark'}</span>
-              </button>
-              <button className="sv-action-btn" onClick={() => setTab('chats')}>
-                <MessageCircle size={20} /><span>Chats</span>
-              </button>
-              <button className="sv-action-btn sv-logout" onClick={logout}>
-                <LogOut size={20} /><span>Sign Out</span>
-              </button>
-            </div>
+            {/* Profile card */}
+            {show('profile', currentUser.username, currentUser.phone || '') && (
+              <div className="sv-profile-card" onClick={showProfile}>
+                <div className="sv-pc-avatar">
+                  {currentUser.avatar
+                    ? <img src={currentUser.avatar} alt="" />
+                    : currentUser.username.charAt(0).toUpperCase()}
+                </div>
+                <div className="sv-pc-info">
+                  <strong>{currentUser.username}</strong>
+                  <p>{currentUser.statusText || 'Hey there! I am using ZapChat'}</p>
+                </div>
+                <span className="sv-pc-qr"><QrCode size={18} /></span>
+              </div>
+            )}
 
-            {/* Status bio */}
-            <div className="sv-bio-section">
-              <p className="sv-bio-label">Status</p>
-              <p className="sv-bio">{currentUser.statusText || 'No status set'}</p>
-            </div>
+            {/* Section 1 – Avatar */}
+            {show('avatar') && (
+              <div className="sv-section">
+                <div className="sv-row" onClick={showProfile}>
+                  <span className="sv-row-icon"><UserCircle size={20} /></span>
+                  <span className="sv-row-label">Avatar</span>
+                  <ChevronRight size={15} className="sv-chevron" />
+                </div>
+              </div>
+            )}
 
-            {/* Options */}
-            <div className="sv-options">
-              <div className="sv-option">
-                <Bell size={20} />
-                <span>Notifications</span>
-                <ChevronRight size={16} className="sv-chevron" />
+            {/* Section 2 – Messaging tools */}
+            {['list','broadcast messages','starred messages','linked devices'].some(l => show(l)) && (
+              <div className="sv-section">
+                {show('list') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><List size={20} /></span>
+                    <span className="sv-row-label">List</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('broadcast messages') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><Megaphone size={20} /></span>
+                    <span className="sv-row-label">Broadcast messages</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('starred messages') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><Star size={20} /></span>
+                    <span className="sv-row-label">Starred messages</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('linked devices') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><Monitor size={20} /></span>
+                    <span className="sv-row-label">Linked devices</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
               </div>
-              <div className="sv-option">
-                <Shield size={20} />
-                <span>Privacy &amp; Security</span>
-                <ChevronRight size={16} className="sv-chevron" />
+            )}
+
+            {/* Section 3 – App settings */}
+            {['account','privacy','chats','notifications','storage and data'].some(l => show(l)) && (
+              <div className="sv-section">
+                {show('account') && (
+                  <div className="sv-row" onClick={showProfile}>
+                    <span className="sv-row-icon"><Key size={20} /></span>
+                    <span className="sv-row-label">Account</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('privacy') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><Lock size={20} /></span>
+                    <span className="sv-row-label">Privacy</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('chats') && (
+                  <div className="sv-row" onClick={() => setTab('chats')}>
+                    <span className="sv-row-icon"><MessageSquare size={20} /></span>
+                    <span className="sv-row-label">Chats</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('notifications') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><Bell size={20} /></span>
+                    <span className="sv-row-label">Notifications</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('storage and data') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><Database size={20} /></span>
+                    <span className="sv-row-label">Storage and data</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
               </div>
-              <div className="sv-option">
-                <Star size={20} />
-                <span>Starred Messages</span>
-                <span className="sv-opt-val">None</span>
-                <ChevronRight size={16} className="sv-chevron" />
+            )}
+
+            {/* Section 4 – Help */}
+            {['help','invite a friend'].some(l => show(l)) && (
+              <div className="sv-section">
+                {show('help') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><HelpCircle size={20} /></span>
+                    <span className="sv-row-label">Help</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('invite a friend') && (
+                  <div className="sv-row">
+                    <span className="sv-row-icon"><UserPlus size={20} /></span>
+                    <span className="sv-row-label">Invite a friend</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
               </div>
-              <div className="sv-option">
-                <Search size={20} />
-                <span>Chat Search</span>
-                <ChevronRight size={16} className="sv-chevron" />
+            )}
+
+            {/* Also from Meta */}
+            {['open instagram','open facebook','open threads'].some(l => show(l)) && (
+              <div className="sv-section">
+                <p className="sv-section-label">Also from Meta</p>
+                {show('open instagram') && (
+                  <div className="sv-row">
+                    <span className="sv-brand-ic sv-instagram">IG</span>
+                    <span className="sv-row-label">Open Instagram</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('open facebook') && (
+                  <div className="sv-row">
+                    <span className="sv-brand-ic sv-facebook">f</span>
+                    <span className="sv-row-label">Open Facebook</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
+                {show('open threads') && (
+                  <div className="sv-row">
+                    <span className="sv-brand-ic sv-threads">@</span>
+                    <span className="sv-row-label">Open Threads</span>
+                    <ChevronRight size={15} className="sv-chevron" />
+                  </div>
+                )}
               </div>
-              <div className="sv-option">
-                <HelpCircle size={20} />
-                <span>Help &amp; Support</span>
-                <ChevronRight size={16} className="sv-chevron" />
+            )}
+
+            {/* Log out */}
+            {show('log out') && (
+              <div className="sv-section">
+                <div className="sv-row sv-row-logout" onClick={logout}>
+                  <span className="sv-row-icon"><LogOut size={20} /></span>
+                  <span className="sv-row-label">Log out</span>
+                </div>
               </div>
-            </div>
+            )}
 
             <p className="sv-version">ZapChat v1.0.0</p>
           </div>
